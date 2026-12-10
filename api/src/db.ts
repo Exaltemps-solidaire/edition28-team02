@@ -118,6 +118,11 @@ export async function listerTousLesEvenements(): Promise<Evenement[]> {
   return rows.map(depuisLigne);
 }
 
+export async function obtenirEvenement(id: number): Promise<Evenement | undefined> {
+  const { rows } = await pool.query<Ligne>("SELECT * FROM evenements WHERE id = $1", [id]);
+  return rows[0] ? depuisLigne(rows[0]) : undefined;
+}
+
 export async function listerEvenementsPublics(maintenant: Date): Promise<Evenement[]> {
   const tous = await listerTousLesEvenements();
   return tous.filter((e) => estVisibleSurAgendaPublic(e, maintenant));

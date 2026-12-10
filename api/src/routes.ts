@@ -4,15 +4,23 @@
 import { enteteCookieConnexion, estConnecte, verifierMotDePasse } from "./auth.ts";
 import * as bd from "./db.ts";
 import { validerEvenement, type EvenementEntree } from "./evenements.ts";
+import { genererIcs } from "./ics.ts";
+import { genererPageDetail } from "./post.ts";
 
 export type Requete = {
   methode: string;
   url: string;
   cookie?: string;
   corps?: unknown;
+  hote?: string;
 };
 
-export type Reponse = { statut: number; corps?: unknown; entetes?: Record<string, string> };
+export type Reponse = {
+  statut: number;
+  corps?: unknown;
+  corpsTexte?: string;
+  entetes?: Record<string, string>;
+};
 
 function nonConnecte(requete: Requete): boolean {
   return !estConnecte(requete.cookie);
@@ -21,6 +29,8 @@ function nonConnecte(requete: Requete): boolean {
 export async function router(requete: Requete): Promise<Reponse> {
   const chemin = new URL(requete.url, "http://api").pathname;
   const segmentsAnnulation = chemin.match(/^\/api\/v1\/admin\/evenements\/(\d+)\/annuler$/);
+  const segmentsIcs = chemin.match(/^\/api\/v1\/evenements\/(\d+)\/ics$/);
+  const segmentsDetail = chemin.match(/^\/api\/v1\/evenements\/(\d+)$/);
 
   if (requete.methode === "GET" && (chemin === "/health" || chemin === "/sante")) {
     return { statut: 200, corps: { status: "ok" } };
@@ -50,6 +60,30 @@ export async function router(requete: Requete): Promise<Reponse> {
     if (erreurs.length > 0) return { statut: 400, corps: { erreurs } };
     const creee = await bd.creerEvenement({ ...entree, statut: entree.statut ?? "publie" } as EvenementEntree);
     return { statut: 201, corps: creee };
+  }
+
+  if (requete.methode === "GET" && segmentsIcs) {
+    const evenement = await bd.obtenirEvenement(Number(segmentsIcs[1]));
+    if (!evenement) return { statut: 404 };
+    return {
+      statut: 200,
+      corpsTexte: genererIcs(evenement),
+      entetes: {
+        "Content-Type": "text/calendar; charset=utf-8",
+        "Content-Disposition": `attachment; filename="evenement-${evenement.id}.ics"`,
+      },
+    };
+  }
+
+  if (requete.methode === "GET" && segmentsDetail) {
+    const evenement = await bd.obtenirEvenement(Number(segmentsDetail[1]));
+    if (!evenement) return { statut: 404 };
+    const base = `https://${requete.hote ?? "localhost"}`;
+    return {
+      statut: 200,
+      corpsTexte: genererPageDetail(evenement, base),
+      entetes: { "Content-Type": "text/html; charset=utf-8" },
+    };
   }
 
   if (requete.methode === "POST" && segmentsAnnulation) {

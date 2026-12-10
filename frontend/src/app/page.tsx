@@ -41,6 +41,9 @@ export default function Home() {
                 <p className={styles.date}>{formaterDateSimple(evenement.debut, evenement.fin)}</p>
                 <p className={styles.lieu}>📍 {evenement.lieu}</p>
                 <p>{evenement.description}</p>
+                <p>
+                  <a href={`/api/v1/evenements/${evenement.id}`}>En savoir plus et ajouter à mon agenda</a>
+                </p>
               </li>
             );
           })}

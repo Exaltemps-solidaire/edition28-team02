@@ -10,7 +10,10 @@ adaptées, Pays d'Aix), pensé pour être lisible par les bénéficiaires, leurs
   au public** sur le port 8080.
 - `api/` : service Node, port 8081, **exposé au public** sur le port 8081 (routes `/api/v1/...`).
   Sert `/health`, `/sante`, l'agenda public (`/api/v1/evenements`) et le back-office
-  (`/api/v1/admin/...`), protégé par mot de passe partagé.
+  (`/api/v1/admin/...`), protégé par mot de passe partagé. Sert aussi la **page détail partageable**
+  de chaque événement (`/api/v1/evenements/:id`, HTML avec balises Open Graph) et son fichier
+  calendrier (`/api/v1/evenements/:id/ics`) — voir `adr.md` (2026-12-10) pour pourquoi ce n'est pas
+  une route Next.
 
 ## Services externes appelés
 

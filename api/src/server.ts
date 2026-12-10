@@ -24,14 +24,17 @@ function lireCorps(req: import("node:http").IncomingMessage): Promise<unknown> {
 
 const serveur = createServer(async (req, res) => {
   const corps = req.method === "GET" || req.method === "HEAD" ? undefined : await lireCorps(req);
-  const { statut, corps: reponse, entetes } = await router({
+  const { statut, corps: reponse, corpsTexte, entetes } = await router({
     methode: req.method ?? "GET",
     url: req.url ?? "/",
     cookie: req.headers.cookie,
+    hote: req.headers.host,
     corps,
   });
   const entetesReponse = { ...entetes };
-  if (reponse === undefined) {
+  if (corpsTexte !== undefined) {
+    res.writeHead(statut, entetesReponse).end(corpsTexte);
+  } else if (reponse === undefined) {
     res.writeHead(statut, entetesReponse).end();
   } else {
     res.writeHead(statut, { ...entetesReponse, "Content-Type": "application/json" }).end(JSON.stringify(reponse));

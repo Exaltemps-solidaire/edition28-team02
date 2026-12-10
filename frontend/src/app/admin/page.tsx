@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import styles from "../page.module.css";
 import { formaterDateSimple, pictogrammeParType, type Evenement } from "@/lib/evenements";
+import { genererTextePost } from "@/lib/post";
 
 type Brouillon = {
   titre: string;
@@ -33,6 +34,14 @@ export default function Admin() {
   const [evenements, setEvenements] = useState<Evenement[]>([]);
   const [brouillon, setBrouillon] = useState<Brouillon>(VIDE);
   const [erreurs, setErreurs] = useState<string[]>([]);
+  const [copie, setCopie] = useState<Evenement["id"] | null>(null);
+
+  const copierTexte = async (evenement: Evenement) => {
+    const urlDetail = `${window.location.origin}/api/v1/evenements/${evenement.id}`;
+    await navigator.clipboard.writeText(genererTextePost(evenement, urlDetail));
+    setCopie(evenement.id);
+    setTimeout(() => setCopie(null), 2000);
+  };
 
   const chargerEvenements = () => {
     fetch("/api/v1/admin/evenements")
@@ -158,6 +167,12 @@ export default function Admin() {
                     Annuler
                   </button>
                 )}
+                <button type="button" onClick={() => copierTexte(evenement)}>
+                  {copie === evenement.id ? "Copié !" : "📋 Copier le texte du post"}
+                </button>
+                <a href={`/api/v1/evenements/${evenement.id}`} target="_blank" rel="noreferrer">
+                  Voir la page à partager
+                </a>
               </li>
             );
           })}

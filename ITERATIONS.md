@@ -116,7 +116,54 @@
 - **Fichiers prévus** : `frontend/src/app/evenements/[id]/page.tsx` (avec `generateMetadata` pour l'Open Graph), `frontend/src/lib/post.ts` (génération du texte, fonction pure), `frontend/src/components/KitDiffusion.tsx`, route API `.ics` dans `api/src/routes.ts` + `api/src/ics.ts` (fonction pure), `frontend/public/og-phenix.png` (image par défaut simple aux couleurs de la charte), `DEPLOIEMENT.md`.
 - **Tests unitaires prévus** : 3 : le texte de post contient titre, date simple, lieu et lien ; le `.ics` contient `BEGIN:VEVENT`, `DTSTART`/`DTEND` corrects (Europe/Paris) et `LOCATION` ; les caractères spéciaux (virgules, accents, retours à la ligne) sont échappés dans le `.ics`.
 - **Étapes ajoutées à la démo** (le final du pitch) : créer une sortie dans `/admin`, cliquer « Copier le texte », le coller **en direct dans un WhatsApp** pour montrer la belle carte de prévisualisation, puis ouvrir le lien sur un téléphone et toucher « Ajouter à mon agenda ».
-- **Bilan** : _à remplir en fin d'itération._
+- **DoR** : temps restant — le développeur a demandé de ne pas suivre ce point pour cette itération
+  (comme pour les itérations précédentes).
+- ❗️ Le plan listait 5 critères d'acceptation (la règle en autorise 3 au plus). Les 3 critères ⭐
+  (page détail, kit de diffusion copiable, balises Open Graph) ont été traités comme non coupables ;
+  les 2 restants (lien `.ics`, bandeau « Annulé » masquant le bouton agenda) ont finalement été
+  traités aussi, le budget l'ayant permis — rien n'a dû être coupé dans l'ordre « 🔻 coupable en
+  premier » prévu par le plan.
+- **Bilan** :
+  - Durée de codage réelle : 4 minutes (budget 10 minutes, aucun dépassement, l'alarme à 8 minutes
+    ne s'est pas déclenchée).
+  - Critères satisfaits : les 5 — page détail avec pictogramme/date simple/lieu/description ; kit de
+    diffusion avec texte généré (titre, date, lieu, lien) et « Copier le texte » avec confirmation
+    « Copié ! » ; balises `og:title`/`og:description`/`og:image`/`og:url` présentes dans le HTML ;
+    bouton « Ajouter à mon agenda » téléchargeant un `.ics` valide (heures converties depuis
+    Europe/Paris, vérifié par test) ; bandeau « Annulé » affiché et lien agenda masqué pour un
+    événement annulé.
+  - Reporté : les liens de partage directs Facebook/WhatsApp/email (gardé « Copier le texte » comme
+    prévu par la règle de coupe du plan) — à faire si une itération de polish reste disponible.
+  - Ce que le harnais a bloqué ou refusé : rien. `npm test`, `npm run lint`, le build Next
+    (`next build`, export statique) et `./scripts/verifier-deployabilite.sh` passaient tous avant le
+    signal.
+  - Découverte en cours de route : le plan prévoyait une route Next `/evenements/[id]` avec
+    `generateMetadata`, incompatible avec l'export statique pour des événements créés après le build
+    (voir `adr.md`, entrée du 2026-12-10, « Page détail partageable rendue par l'api ») — la page
+    détail est donc servie en HTML simple par l'api, sous `/api/v1/evenements/:id`, ce qui résout
+    aussi le problème des robots WhatsApp/Facebook qui n'exécutent pas le JavaScript client.
+  - **Modifications** :
+    - `api/src/post.ts` + `post.test.ts` : génération du texte de post (pure, testée) et de la page
+      HTML détail avec balises Open Graph — sert les critères « kit de diffusion » et « Open Graph ».
+    - `api/src/ics.ts` + `ics.test.ts` : génération d'un `.ics` (RFC 5545), échappement des caractères
+      spéciaux, conversion de fuseau testée — sert le critère « Ajouter à mon agenda ».
+    - `api/src/db.ts` : ajout de `obtenirEvenement(id)` — nécessaire aux deux nouvelles routes.
+    - `api/src/routes.ts`, `api/src/server.ts` : routes `GET /api/v1/evenements/:id` et
+      `/:id/ics`, support des réponses non-JSON (`corpsTexte` + en-têtes `Content-Type`), transmission
+      du `Host` de la requête pour construire des URL absolues dans les balises Open Graph.
+    - `frontend/src/lib/post.ts` : génération du texte de post côté front, réutilise le formatage
+      déjà testé de `lib/evenements.ts` (pas de nouveau test, même logique que `api/src/post.ts`,
+      justification identique à la duplication déjà actée en itération 2).
+    - `frontend/src/app/admin/page.tsx` : bouton « Copier le texte du post » (presse-papier,
+      confirmation « Copié ! ») et lien « Voir la page à partager » par événement.
+    - `frontend/src/app/page.tsx` : lien « En savoir plus et ajouter à mon agenda » vers la page
+      détail, sur chaque carte de l'Agenda public.
+    - `frontend/public/og-phenix.png` : image par défaut aux couleurs Phénix (fond clair + bande
+      orange), générée directement (pas d'outil graphique disponible dans le budget).
+    - `adr.md` : entrée sur le choix de rendre la page détail depuis l'api plutôt qu'en route Next.
+    - `DEPLOIEMENT.md` : mention des nouvelles routes et renvoi vers l'ADR.
+    - `e2e/demo.spec.ts` : étapes « copier le texte du post » et « la page détail affiche les
+      informations et le lien calendrier ».
 
 ---
 
