@@ -165,6 +165,62 @@
     - `e2e/demo.spec.ts` : étapes « copier le texte du post » et « la page détail affiche les
       informations et le lien calendrier ».
 
+## Itération 4 : Le formulaire de création d'une sortie est agréable à utiliser, aux couleurs de Phénix
+
+- **Origine** : demande du développeur en cours de build (« améliore le formulaire de saisie des
+  nouveaux événements dans le back »), précisée : le formulaire est fonctionnel mais visuellement
+  brut (aucun style propre, inputs/boutons par défaut du navigateur, erreurs en texte brut).
+- **Dans le périmètre** : uniquement du style (CSS) et de la structure visuelle du formulaire déjà
+  existant dans `/admin` — aucun champ, aucune route, aucune validation nouvelle.
+  - Mise en page claire : champs groupés et espacés, labels au-dessus des champs, largeur cohérente,
+    lisible en une colonne sur mobile.
+  - Couleurs et typographie alignées sur la charte Phénix déjà utilisée par l'Agenda public (fond
+    `--couleur-fond`, texte encre, bouton principal en rouge-orangé `#E2652A`).
+  - État de focus visible au clavier sur les champs, et erreurs de validation mises en évidence
+    (fond/bordure, pas juste une liste de texte en bas de page).
+- **Hors périmètre** : nouveaux champs, validation en direct (avant soumission), réorganisation des
+  actions Dupliquer/Annuler/Copier, accessibilité au-delà du focus visible et du contraste.
+- **Plan validé** par le développeur le 2026-12-10.
+- **🔻 Coupable en premier** : 1) mise en évidence visuelle des erreurs par champ (garder la liste
+  actuelle si le temps manque) ; 2) état de focus personnalisé (le focus par défaut du navigateur
+  suffit si coupé).
+- **Critères d'acceptation** :
+  - ⭐ Étant donné `/admin` connecté, quand la trésorière ouvre le formulaire de création, alors les
+    champs sont groupés et espacés clairement, avec un label visible au-dessus de chacun.
+  - ⭐ Étant donné le formulaire, quand il s'affiche, alors ses couleurs (fond, texte, bouton
+    principal) reprennent la charte Phénix déjà appliquée à l'Agenda public.
+  - Étant donné une erreur de validation après soumission, quand elle s'affiche, alors elle est
+    visuellement mise en évidence (pas seulement du texte brut).
+- **Codage estimé** : 10 minutes (uniquement CSS + classes, aucune logique nouvelle).
+- **Fichiers prévus** : `frontend/src/app/admin/page.module.css` (nouveau, dédié au formulaire) ou
+  extension de `frontend/src/app/page.module.css`, `frontend/src/app/admin/page.tsx` (ajout de
+  classes, pas de changement de logique).
+- **Tests unitaires prévus** : aucun — pur style/balisage, hors du périmètre testable (voir DoD
+  point 2 : « pas de test sur du balisage pur »).
+- **Étapes ajoutées à la démo** : aucune (rien de nouveau à démontrer fonctionnellement).
+- **Bilan** :
+  - Durée de codage réelle : 1 minute (budget 10 minutes, aucun dépassement).
+  - Critères satisfaits : les 3 — champs groupés et espacés avec label au-dessus (`.champ`) ;
+    couleurs/typo alignées sur la charte (fond, encre, bouton principal rouge-orangé `#E2652A`,
+    focus visible `.champ input:focus` etc.) ; erreurs de validation mises en évidence dans un
+    encart dédié (`.erreurs`, fond clair, bordure rouge-orangé, icône ⚠️), plus qu'une liste de texte
+    brut.
+  - Bonus hors critères, gardé car gratuit dans le budget : pictogramme affiché en direct à côté du
+    sélecteur de type ; actions (Dupliquer/Annuler/Copier/Voir) stylées en boutons secondaires
+    groupés (`.actions`) ; formulaire de connexion aligné sur le même style.
+  - Reporté : rien.
+  - Ce que le harnais a bloqué ou refusé : rien. `npm test`, `npm run lint`, `next build` et
+    `./scripts/verifier-deployabilite.sh` passaient tous avant le signal.
+  - Découverte en cours de route : `/admin` étant un composant client, le HTML renvoyé par nginx à
+    la première requête ne contient pas le formulaire (affiché seulement après hydratation React) —
+    la vérification visuelle de cette itération doit donc se faire au navigateur, pas par `curl`.
+  - **Modifications** :
+    - `frontend/src/app/page.module.css` : nouvelles classes `.formulaire`, `.champ`,
+      `.boutonPrincipal`, `.boutonSecondaire`, `.actions`, `.erreurs` — sert les 3 critères.
+    - `frontend/src/app/admin/page.tsx` : application des classes au formulaire de connexion, à la
+      liste des sorties (actions regroupées) et au formulaire de création (champs en `div.champ`,
+      pictogramme à côté du type, bouton et erreurs stylés) — aucun changement de logique.
+
 ---
 
 ## À venir (après le build, par ordre de valeur pour l'association)

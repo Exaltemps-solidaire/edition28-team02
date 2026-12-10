@@ -124,16 +124,24 @@ export default function Admin() {
           <h1>Back-office Phénix</h1>
         </header>
         <main className={styles.main}>
-          <form onSubmit={seConnecter}>
-            <label htmlFor="motDePasse">Mot de passe</label>
-            <input
-              id="motDePasse"
-              type="password"
-              value={motDePasse}
-              onChange={(e) => setMotDePasse(e.target.value)}
-            />
-            <button type="submit">Se connecter</button>
-            {erreurConnexion && <p role="alert">{erreurConnexion}</p>}
+          <form className={styles.formulaire} onSubmit={seConnecter}>
+            <div className={styles.champ}>
+              <label htmlFor="motDePasse">Mot de passe</label>
+              <input
+                id="motDePasse"
+                type="password"
+                value={motDePasse}
+                onChange={(e) => setMotDePasse(e.target.value)}
+              />
+            </div>
+            <button type="submit" className={styles.boutonPrincipal}>
+              Se connecter
+            </button>
+            {erreurConnexion && (
+              <ul className={styles.erreurs} role="alert">
+                <li>{erreurConnexion}</li>
+              </ul>
+            )}
           </form>
         </main>
       </div>
@@ -159,100 +167,127 @@ export default function Admin() {
                 <h3>{evenement.titre}</h3>
                 <p className={styles.date}>{formaterDateSimple(evenement.debut, evenement.fin)}</p>
                 <p className={styles.lieu}>📍 {evenement.lieu}</p>
-                <button type="button" onClick={() => dupliquer(evenement)}>
-                  Dupliquer
-                </button>
-                {evenement.statut !== "annule" && (
-                  <button type="button" onClick={() => annuler(evenement.id)}>
-                    Annuler
+                <div className={styles.actions}>
+                  <button type="button" className={styles.boutonSecondaire} onClick={() => dupliquer(evenement)}>
+                    Dupliquer
                   </button>
-                )}
-                <button type="button" onClick={() => copierTexte(evenement)}>
-                  {copie === evenement.id ? "Copié !" : "📋 Copier le texte du post"}
-                </button>
-                <a href={`/api/v1/evenements/${evenement.id}`} target="_blank" rel="noreferrer">
-                  Voir la page à partager
-                </a>
+                  {evenement.statut !== "annule" && (
+                    <button type="button" className={styles.boutonSecondaire} onClick={() => annuler(evenement.id)}>
+                      Annuler
+                    </button>
+                  )}
+                  <button type="button" className={styles.boutonSecondaire} onClick={() => copierTexte(evenement)}>
+                    {copie === evenement.id ? "Copié !" : "📋 Copier le texte du post"}
+                  </button>
+                  <a
+                    className={styles.boutonSecondaire}
+                    href={`/api/v1/evenements/${evenement.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Voir la page à partager
+                  </a>
+                </div>
               </li>
             );
           })}
         </ul>
 
         <h2>Publier une sortie</h2>
-        <form onSubmit={creer}>
-          <label htmlFor="titre">Titre</label>
-          <input
-            id="titre"
-            value={brouillon.titre}
-            onChange={(e) => setBrouillon({ ...brouillon, titre: e.target.value })}
-          />
+        <form className={styles.formulaire} onSubmit={creer}>
+          <div className={styles.champ}>
+            <label htmlFor="titre">Titre</label>
+            <input
+              id="titre"
+              value={brouillon.titre}
+              onChange={(e) => setBrouillon({ ...brouillon, titre: e.target.value })}
+            />
+          </div>
 
-          <label htmlFor="type">Type d&apos;activité</label>
-          <select
-            id="type"
-            value={brouillon.type}
-            onChange={(e) => setBrouillon({ ...brouillon, type: e.target.value })}
-          >
-            <option value="piscine">Piscine</option>
-            <option value="marche">Marche</option>
-            <option value="fete">Fête</option>
-            <option value="relaxation">Relaxation</option>
-            <option value="foot">Foot</option>
-          </select>
+          <div className={styles.champ}>
+            <label htmlFor="type">
+              Type d&apos;activité <span aria-hidden="true">{pictogrammeParType(brouillon.type).emoji}</span>
+            </label>
+            <select
+              id="type"
+              value={brouillon.type}
+              onChange={(e) => setBrouillon({ ...brouillon, type: e.target.value })}
+            >
+              <option value="piscine">Piscine</option>
+              <option value="marche">Marche</option>
+              <option value="fete">Fête</option>
+              <option value="relaxation">Relaxation</option>
+              <option value="foot">Foot</option>
+            </select>
+          </div>
 
-          <label htmlFor="debut">Début</label>
-          <input
-            id="debut"
-            type="datetime-local"
-            value={brouillon.debut}
-            onChange={(e) => setBrouillon({ ...brouillon, debut: e.target.value })}
-          />
+          <div className={styles.champ}>
+            <label htmlFor="debut">Début</label>
+            <input
+              id="debut"
+              type="datetime-local"
+              value={brouillon.debut}
+              onChange={(e) => setBrouillon({ ...brouillon, debut: e.target.value })}
+            />
+          </div>
 
-          <label htmlFor="fin">Fin</label>
-          <input
-            id="fin"
-            type="datetime-local"
-            value={brouillon.fin}
-            onChange={(e) => setBrouillon({ ...brouillon, fin: e.target.value })}
-          />
+          <div className={styles.champ}>
+            <label htmlFor="fin">Fin</label>
+            <input
+              id="fin"
+              type="datetime-local"
+              value={brouillon.fin}
+              onChange={(e) => setBrouillon({ ...brouillon, fin: e.target.value })}
+            />
+          </div>
 
-          <label htmlFor="lieu">Lieu</label>
-          <input
-            id="lieu"
-            value={brouillon.lieu}
-            onChange={(e) => setBrouillon({ ...brouillon, lieu: e.target.value })}
-          />
+          <div className={styles.champ}>
+            <label htmlFor="lieu">Lieu</label>
+            <input
+              id="lieu"
+              value={brouillon.lieu}
+              onChange={(e) => setBrouillon({ ...brouillon, lieu: e.target.value })}
+            />
+          </div>
 
-          <label htmlFor="description">Description</label>
-          <textarea
-            id="description"
-            value={brouillon.description}
-            onChange={(e) => setBrouillon({ ...brouillon, description: e.target.value })}
-          />
+          <div className={styles.champ}>
+            <label htmlFor="description">Description</label>
+            <textarea
+              id="description"
+              value={brouillon.description}
+              onChange={(e) => setBrouillon({ ...brouillon, description: e.target.value })}
+            />
+          </div>
 
-          <label htmlFor="benevoles">Bénévoles recherchés</label>
-          <input
-            id="benevoles"
-            type="number"
-            min={0}
-            value={brouillon.benevolesRecherches}
-            onChange={(e) => setBrouillon({ ...brouillon, benevolesRecherches: e.target.value })}
-          />
+          <div className={styles.champ}>
+            <label htmlFor="benevoles">Bénévoles recherchés</label>
+            <input
+              id="benevoles"
+              type="number"
+              min={0}
+              value={brouillon.benevolesRecherches}
+              onChange={(e) => setBrouillon({ ...brouillon, benevolesRecherches: e.target.value })}
+            />
+          </div>
 
-          <label htmlFor="statut">Statut</label>
-          <select
-            id="statut"
-            value={brouillon.statut}
-            onChange={(e) => setBrouillon({ ...brouillon, statut: e.target.value as Brouillon["statut"] })}
-          >
-            <option value="publie">Publié</option>
-            <option value="brouillon">Brouillon</option>
-          </select>
+          <div className={styles.champ}>
+            <label htmlFor="statut">Statut</label>
+            <select
+              id="statut"
+              value={brouillon.statut}
+              onChange={(e) => setBrouillon({ ...brouillon, statut: e.target.value as Brouillon["statut"] })}
+            >
+              <option value="publie">Publié</option>
+              <option value="brouillon">Brouillon</option>
+            </select>
+          </div>
 
-          <button type="submit">Publier</button>
+          <button type="submit" className={styles.boutonPrincipal}>
+            Publier
+          </button>
 
           {erreurs.length > 0 && (
-            <ul role="alert">
+            <ul className={styles.erreurs} role="alert">
               {erreurs.map((e) => (
                 <li key={e}>{e}</li>
               ))}
