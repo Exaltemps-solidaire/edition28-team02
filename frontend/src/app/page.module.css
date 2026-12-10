@@ -1,0 +1,85 @@
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+}
+
+.entete {
+  width: 100%;
+  max-width: 900px;
+  padding: 32px 24px 16px;
+  text-align: center;
+}
+
+.entete h1 {
+  font-size: 2.5rem;
+}
+
+.slogan {
+  font-style: italic;
+  font-size: 1.25rem;
+  margin-top: 8px;
+}
+
+.main {
+  width: 100%;
+  max-width: 900px;
+  padding: 16px 24px 48px;
+}
+
+.main h2 {
+  font-size: 1.5rem;
+  margin-bottom: 16px;
+}
+
+.liste {
+  list-style: none;
+  display: grid;
+  gap: 24px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .liste {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.carte {
+  position: relative;
+  border: 2px solid rgba(43, 33, 28, 0.15);
+  border-radius: 12px;
+  padding: 20px;
+  background: var(--couleur-fond);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.carte h3 {
+  font-size: 1.25rem;
+}
+
+.badge {
+  align-self: flex-start;
+  background: var(--couleur-fond-sombre);
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 0.95rem;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.typeActivite {
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+
+.date {
+  font-weight: bold;
+}
+
+.lieu {
+  color: var(--couleur-encre);
+}
