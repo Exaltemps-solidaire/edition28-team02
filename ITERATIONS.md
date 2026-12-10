@@ -37,7 +37,21 @@
 - **Fichiers prévus** : `frontend/src/app/page.tsx`, `frontend/src/app/globals.css`, `frontend/src/app/layout.tsx` (titre, `lang="fr"`), `frontend/src/lib/evenements.ts` (types, données d'exemple, fonctions pures de tri, filtrage et formatage de date), `.env.example`, `DEPLOIEMENT.md`.
 - **Tests unitaires prévus** : 2 à 3, sur `frontend/src/lib/evenements.ts` : ne garder que les événements à venir triés par date ; formater une date en français simple ; associer un type à son pictogramme, avec un pictogramme par défaut pour un type inconnu.
 - **Étapes ajoutées à la démo** : ouvrir `/`, montrer les pictogrammes et les dates lisibles, puis afficher la page sur un téléphone.
-- **Bilan** : _à remplir en fin d'itération._
+- **DoR** : temps restant — le développeur a demandé de ne pas suivre ce point pour cette itération. Plan confirmé « Plan validé » par le développeur le 2026-12-10.
+- **Bilan** :
+  - Durée de codage réelle : 3 minutes (budget 10 minutes, aucun dépassement, aucune alarme).
+  - Critères satisfaits : les 5 (accueil avec nom/slogan/≥3 sorties datées et localisées ; charte de couleurs respectée ; pictogramme + libellé « Piscine » ; date en français simple « Samedi 12 décembre, de 14 h à 16 h » ; `/health` et `/sante` à `200` sur le port 8080 — vérifiés aussi côté `api` sur 8081).
+  - Reporté : rien. Le budget a suffi pour garder badge « Bientôt ! » et pictogrammes (les deux éléments 🔻 coupables en premier).
+  - Ce que le harnais a bloqué ou refusé : rien. `npm test` et `scripts/verifier-deployabilite.sh` passaient avant le signal ; `docker` n'étant pas disponible (seul `podman` l'est), la construction a été vérifiée manuellement avec `podman build`/`push`/`compose up`, hors du hook `--construire`.
+  - Découverte en cours de route : les dépendances (`npm install` à la racine) et les images de base des `Dockerfile` (`node:24-alpine`, `nginx:1.27-alpine`) n'étaient pas encore posées ; corrigé en qualifiant les images en `docker.io/library/...`, comme prévenu par le `CLAUDE.md` du serveur.
+  - **Modifications** :
+    - `frontend/src/lib/evenements.ts` + `evenements.test.ts` : types, 5 événements d'exemple, et fonctions pures (`evenementsAVenir`, `formaterDateSimple`, `pictogrammeParType`, `estBientot`) — sert tous les critères sauf les routes de santé.
+    - `frontend/src/app/page.tsx`, `page.module.css`, `layout.tsx`, `globals.css` : Agenda public aux couleurs Phénix, badge « Bientôt ! », `lang="fr"` — sert les critères « accueil », « charte », « pictogramme Piscine », « date lisible ».
+    - `frontend/nginx.conf` : en-têtes de sécurité et CSP adaptés à une seule origine (ajout de `script-src 'unsafe-inline'` pour les données RSC inline de Next, sans quoi la page rend blanc) — pas un critère d'acceptation, mais nécessaire à la DoD (déploiement).
+    - `api/Dockerfile`, `frontend/Dockerfile` : images de base qualifiées `docker.io/library/...` — sert le critère `/health`/`/sante` (sans ça, aucune image ne se construit).
+    - `.env.example`, `DEPLOIEMENT.md`, `podman-compose.yml` : contrat de déployabilité (`scripts/verifier-deployabilite.sh` : aucune borne).
+    - `e2e/demo.spec.ts` : étape « Je vois l'agenda de Phénix avec ses sorties à venir ».
+    - Commit du gabarit de la passation (`api/`, `docs/`, `scripts/`, `e2e/`, `.claude/`, etc.), jamais encore versé : nécessaire pour que `git push` porte un dépôt cohérent.
 
 ## Itération 2 : La trésorière publie, duplique ou annule une sortie, depuis un back-office protégé
 
