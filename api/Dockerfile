@@ -1,7 +1,8 @@
-# Service api du gabarit : Node exécute le TypeScript directement, sans dépendance ni compilation.
+# Service api du gabarit : Node exécute le TypeScript directement, sans étape de compilation.
 FROM docker.io/library/node:24-alpine
 WORKDIR /app
 COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
 COPY src ./src
 ENV NODE_ENV=production PORT=8081
 EXPOSE 8081

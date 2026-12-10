@@ -3,8 +3,10 @@
 
 export type TypeActivite = "foot" | "piscine" | "marche" | "relaxation" | "fete" | (string & {});
 
+export type Statut = "brouillon" | "publie" | "annule";
+
 export type Evenement = {
-  id: string;
+  id: string | number;
   titre: string;
   type: TypeActivite;
   /** Date/heure ISO 8601, avec décalage horaire. */
@@ -12,6 +14,8 @@ export type Evenement = {
   fin: string;
   lieu: string;
   description: string;
+  statut?: Statut;
+  benevolesRecherches?: number;
 };
 
 const PICTOGRAMMES: Record<string, { emoji: string; libelle: string }> = {

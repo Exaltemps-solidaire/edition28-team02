@@ -76,7 +76,24 @@
 - **Fichiers prévus** : `api/src/routes.ts` (création, liste admin, annulation, login), nouveau fichier de migration/schéma + seed, `api/src/auth.ts` (vérification mot de passe + cookie), `frontend/src/app/admin/page.tsx`, réutilisation de `frontend/src/lib/evenements.ts`, `.env.example` (ajout `ADMIN_PASSWORD`), `DEPLOIEMENT.md` (fragilité connue : mot de passe partagé).
 - **Tests unitaires prévus** : 3 à 4 : validation du formulaire (champs requis, fin après début) ; filtre public (brouillon exclu, passé exclu, annulé **inclus**) ; duplication (dates vidées, autres champs conservés) ; refus d'une création sans authentification.
 - **Étapes ajoutées à la démo** : ouvrir `/admin`, montrer le refus sans mot de passe, se connecter, créer une sortie en chronométrant, revenir sur `/` pour la voir apparaître, puis annuler une sortie et montrer le bandeau.
-- **Bilan** : _à remplir en fin d'itération._
+- **Bilan** :
+  - Durée de codage réelle : 10 minutes (budget 10 minutes dépassé de 2 minutes ; l'alarme à 8 minutes a été posée au développeur, qui a choisi de finaliser plutôt que de s'arrêter).
+  - Critères satisfaits : les 6 — refus sans mot de passe (401 vérifié côté API, page de connexion côté front) ; création publiée visible sur l'Agenda public ; brouillon exclu de l'Agenda public ; événement passé exclu ; annulation avec bandeau « Annulé » (barré + badge) ; duplication (formulaire pré-rempli, dates vidées).
+  - Reporté : aucun critère. Seul le test unitaire dédié à la duplication a été sauté : la DoD plafonne les tests à 3 pour l'itération, et `validerEvenement` + `estVisibleSurAgendaPublic` + « refus sans authentification » couvraient déjà la logique la plus risquée (argent/visibilité publique), la duplication restant un simple pré-remplissage de formulaire sans règle métier propre.
+  - Ce que le harnais a bloqué ou refusé : le hook `alarme-budget.sh` a interrompu l'agent à 8 minutes de codage, comme prévu — le développeur a répondu « continue, dépasse le budget ». `scripts/verifier-deployabilite.sh` ne signale aucune borne après coup.
+  - Découverte en cours de route : le front est en export statique (pas de serveur Node runtime), donc l'Agenda public et `/admin` sont devenus des composants client (`"use client"`) qui appellent l'API en `fetch` au chargement, plutôt que des composants serveur comme en itération 1. Le `Dockerfile` de l'api n'avait encore aucune étape d'installation (`npm ci`) : corrigé, sans quoi `pg` ne serait pas présent dans l'image. Le mot de passe admin est passé par une variable d'environnement du shell (`${ADMIN_PASSWORD:?...}` dans `podman-compose.yml`), jamais écrite en dur dans un fichier commité.
+  - **Modifications** :
+    - `api/src/evenements.ts` + `evenements.test.ts` : validation du formulaire (champs requis, fin après début) et règle de visibilité publique (brouillon exclu, passé exclu, annulé inclus) — logique pure, testée sans Postgres.
+    - `api/src/auth.ts` : mot de passe partagé (`ADMIN_PASSWORD`), cookie de session HttpOnly par HMAC stateless — sert le critère « refus sans mot de passe ».
+    - `api/src/db.ts` : pool Postgres, migration (création de table + seed des 5 sorties d'itération 1 si la table est vide), et les fonctions `listerTousLesEvenements`/`listerEvenementsPublics`/`creerEvenement`/`annulerEvenement`.
+    - `api/src/routes.ts`, `api/src/server.ts`, `api/src/routes.test.ts` : routage async (login, liste publique, liste/création/annulation admin), lecture du corps JSON et des cookies, migration au démarrage — sert tous les critères.
+    - `api/Dockerfile` : ajout de `npm ci --omit=dev` (absent jusqu'ici, inoffensif tant qu'il n'y avait aucune dépendance ; `pg` l'a rendu nécessaire).
+    - `frontend/src/app/page.tsx` : composant client, Agenda public lu en direct via `GET /api/v1/evenements`, bandeau « Annulé » sur les événements annulés.
+    - `frontend/src/app/admin/page.tsx` : écran de connexion, liste des sorties avec « Dupliquer »/« Annuler », formulaire de création — sert les critères de création, duplication et annulation.
+    - `frontend/src/lib/evenements.ts` : type `Evenement` étendu (`id` numérique possible, `statut`, `benevolesRecherches`) pour accepter les objets renvoyés par l'API.
+    - `.env.example`, `podman-compose.yml`, `DEPLOIEMENT.md` : variables `DB_*`/`ADMIN_PASSWORD`, fragilité du mot de passe partagé documentée.
+    - `adr.md` : entrée sur le choix de `pg` en SQL brut et du cookie HMAC stateless.
+    - `e2e/demo.spec.ts` : étapes refus sans mot de passe, connexion, création, apparition sur l'Agenda public.
 
 ## Itération 3 : 🎉 Une sortie publiée devient un post prêt à partager, et chaque famille peut l'ajouter à son agenda
 

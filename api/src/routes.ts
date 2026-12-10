@@ -1,13 +1,63 @@
-// Routage de l'API, sans dépendance : une fonction pure, testable sans démarrer de serveur.
+// Routage de l'API : une fonction async, testable sans démarrer de serveur HTTP.
 // Le proxy d'entrée envoie /api/... à ce service sans retirer le préfixe : les routes métier
 // se déclarent donc sous /api/v1/... ; /health et /sante restent à la racine (port 8081).
+import { enteteCookieConnexion, estConnecte, verifierMotDePasse } from "./auth.ts";
+import * as bd from "./db.ts";
+import { validerEvenement, type EvenementEntree } from "./evenements.ts";
 
-export type Reponse = { statut: number; corps?: unknown };
+export type Requete = {
+  methode: string;
+  url: string;
+  cookie?: string;
+  corps?: unknown;
+};
 
-export function router(methode: string, url: string): Reponse {
-  const chemin = new URL(url, "http://api").pathname;
-  if (methode === "GET" && (chemin === "/health" || chemin === "/sante")) {
+export type Reponse = { statut: number; corps?: unknown; entetes?: Record<string, string> };
+
+function nonConnecte(requete: Requete): boolean {
+  return !estConnecte(requete.cookie);
+}
+
+export async function router(requete: Requete): Promise<Reponse> {
+  const chemin = new URL(requete.url, "http://api").pathname;
+  const segmentsAnnulation = chemin.match(/^\/api\/v1\/admin\/evenements\/(\d+)\/annuler$/);
+
+  if (requete.methode === "GET" && (chemin === "/health" || chemin === "/sante")) {
     return { statut: 200, corps: { status: "ok" } };
   }
+
+  if (requete.methode === "POST" && chemin === "/api/v1/admin/connexion") {
+    const corps = (requete.corps ?? {}) as { motDePasse?: string };
+    if (!verifierMotDePasse(corps.motDePasse ?? "")) {
+      return { statut: 401, corps: { erreur: "Mot de passe incorrect." } };
+    }
+    return { statut: 200, corps: { ok: true }, entetes: { "Set-Cookie": enteteCookieConnexion() } };
+  }
+
+  if (requete.methode === "GET" && chemin === "/api/v1/evenements") {
+    return { statut: 200, corps: await bd.listerEvenementsPublics(new Date()) };
+  }
+
+  if (requete.methode === "GET" && chemin === "/api/v1/admin/evenements") {
+    if (nonConnecte(requete)) return { statut: 401, corps: { erreur: "Non authentifié." } };
+    return { statut: 200, corps: await bd.listerTousLesEvenements() };
+  }
+
+  if (requete.methode === "POST" && chemin === "/api/v1/admin/evenements") {
+    if (nonConnecte(requete)) return { statut: 401, corps: { erreur: "Non authentifié." } };
+    const entree = (requete.corps ?? {}) as Partial<EvenementEntree>;
+    const erreurs = validerEvenement(entree);
+    if (erreurs.length > 0) return { statut: 400, corps: { erreurs } };
+    const creee = await bd.creerEvenement({ ...entree, statut: entree.statut ?? "publie" } as EvenementEntree);
+    return { statut: 201, corps: creee };
+  }
+
+  if (requete.methode === "POST" && segmentsAnnulation) {
+    if (nonConnecte(requete)) return { statut: 401, corps: { erreur: "Non authentifié." } };
+    const evenement = await bd.annulerEvenement(Number(segmentsAnnulation[1]));
+    if (!evenement) return { statut: 404 };
+    return { statut: 200, corps: evenement };
+  }
+
   return { statut: 404 };
 }
